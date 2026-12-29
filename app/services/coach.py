@@ -273,7 +273,11 @@ def tm_suggestions(cfg, rows):
         wave.reverse()
         beat = [r for r in wave if r["tm_used"] and r["e1rm"] > r["tm_used"]]
         best = max(r["e1rm"] for r in wave)
-        if len(wave) == 3 and len(beat) == 3:
+        wave_tm = max((r["tm_used"] for r in wave if r["tm_used"]), default=None)
+        if wave_tm is not None and current[lift] > wave_tm:
+            # TM was already raised after this wave; judging it again would double-count
+            status, suggested = "already adjusted", current[lift]
+        elif len(wave) == 3 and len(beat) == 3:
             status, suggested = "bump", current[lift] + increments[lift]
         elif not beat:
             status, suggested = "hold", current[lift]

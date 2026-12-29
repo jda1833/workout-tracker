@@ -128,6 +128,17 @@ class TrendTests(unittest.TestCase):
         self.assertIsNone(s["deadlift"]["warning"])
         self.assertEqual(s["squat"]["status"], "no completed wave")
 
+    def test_wave_already_applied_is_not_bumped_again(self):
+        programs = [
+            logged(3, "Deadlift", 85, 382.5, 9, 8.5),
+            logged(4, "Deadlift", 90, 405, 7, 9),
+            logged(5, "Deadlift", 95, 427.5, 4, 9),
+        ]
+        cfg = copy.deepcopy(CFG)
+        cfg["training_maxes"]["deadlift"] = 460  # bumped after that wave
+        s = coach.tm_suggestions(cfg, coach.top_sets(cfg, programs))["deadlift"]
+        self.assertEqual((s["status"], s["suggested_tm"], s["warning"]), ("already adjusted", 460, None))
+
     def test_tm_borderline(self):
         programs = [
             logged(3, "Back Squat", 85, 340, 5, 10),   # e1RM 396.7 < 400
