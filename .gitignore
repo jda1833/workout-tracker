@@ -1,1 +1,4 @@
 ./history
+*.db
+__pycache__/
+coach/out/

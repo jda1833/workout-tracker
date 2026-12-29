@@ -64,6 +64,24 @@ Both Compose files now use persistent SQLite storage via a named Docker volume, 
 - `DELETE /programs/{program_id}` moves a stored program to Deleted Weeks
 - `POST /programs/{program_id}/restore` restores a deleted program
 - `DELETE /programs/{program_id}/permanent` permanently removes a deleted program
+- `GET /export/archive/` downloads a zip backup (programs, check-ins, notes, coach documents, summary)
+- `DELETE /reset/?confirm=DELETE` permanently deletes programs, check-ins and exercise notes
+- `GET|PUT /coach/program`, `GET|PUT /coach/context`, `POST /coach/generate`, `GET /coach/trends`: coaching (see below)
+
+## Coaching
+Training plans are generated from a program config (training maxes, schemes, day layouts) stored in the
+server DB, along with a markdown athlete context. Neither is committed: the DB files are gitignored.
+
+```bash
+export TRACKER_URL=http://your-server:8000
+python coach/coach.py program put program.json   # one-time seed
+python coach/coach.py context put context.md
+python coach/coach.py generate --week 8 --scheme B --days squat:Monday,bench:Tuesday --upload
+python coach/coach.py trends
+python -m unittest discover tests
+```
+
+Claude Code instructions for this are in `coach/CLAUDE.md`.
 
 ## Expected Upload Shape
 ```json

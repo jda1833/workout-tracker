@@ -22,3 +22,11 @@ class ExerciseNote(Base):
     id = Column(Integer, primary_key=True, index=True)
     exercise_name = Column(String, unique=True, index=True, nullable=False)
     note = Column(String(100), nullable=False, default="")
+
+
+class CoachDocument(Base):
+    """Personal coaching data (program config, athlete context). Lives only in the server DB."""
+    __tablename__ = "coach_documents"
+    id = Column(Integer, primary_key=True, index=True)
+    key = Column(String, unique=True, index=True, nullable=False)
+    content = Column(JSON)

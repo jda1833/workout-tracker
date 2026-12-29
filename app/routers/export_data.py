@@ -86,6 +86,13 @@ def export_archive(db: Session = Depends(get_db)):
             "exercise_notes.json",
             json.dumps({n.exercise_name: n.note for n in notes}, indent=2),
         )
+        coach_docs = db.query(models.CoachDocument).all()
+        for doc in coach_docs:
+            if doc.key == "context":
+                zf.writestr("coach/context.md", doc.content or "")
+            else:
+                zf.writestr(f"coach/{doc.key}.json", json.dumps(doc.content, indent=2))
+        summary["coach_documents"] = sorted(doc.key for doc in coach_docs)
         zf.writestr("summary.json", json.dumps(summary, indent=2))
 
     filename = f"workout-export-{now.strftime('%Y%m%d-%H%M%S')}.zip"
