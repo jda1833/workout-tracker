@@ -41,14 +41,8 @@
         if (typeof window.WorkoutApp.initCheckIn === "function") {
             window.WorkoutApp.initCheckIn();
         }
-        if (typeof window.WorkoutApp.initAnalytics === "function") {
-            window.WorkoutApp.initAnalytics();
-        }
         if (typeof window.WorkoutApp.initUpload === "function") {
             window.WorkoutApp.initUpload();
-        }
-        if (typeof window.WorkoutApp.initTools === "function") {
-            window.WorkoutApp.initTools();
         }
         if (typeof window.WorkoutApp.initStopwatch === "function") {
             window.WorkoutApp.initStopwatch();

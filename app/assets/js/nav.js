@@ -6,9 +6,7 @@
     const pageRoutes = {
         trackerPage: "/",
         checkInPage: "/check-in",
-        analyticsPage: "/analytics",
         coachPage: "/coach",
-        toolsPage: "/tools",
         uploadPage: "/",
         linksPage: "/",
     };
@@ -18,9 +16,7 @@
             return "trackerPage";
         }
         if (pathname === "/check-in") return "checkInPage";
-        if (pathname === "/analytics") return "analyticsPage";
         if (pathname === "/coach") return "coachPage";
-        if (pathname === "/tools") return "toolsPage";
         return "trackerPage";
     }
 

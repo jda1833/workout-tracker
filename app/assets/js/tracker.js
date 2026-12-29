@@ -2,6 +2,102 @@
     // Logged only for the main lifts on mobile; accessories keep just the prescription
     const MAIN_LIFT_ONLY_KEYS = ["actual_weight", "reps", "RPE", "mean_velocity", "velocity_drop_pct"];
 
+    // Tuchscherer RPE chart — [reps][RPE index]
+    // RPE columns: 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10
+    const RPE_INDICES = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10];
+    const RPE_TABLE = {
+        1:  [86.3, 87.8, 89.2, 90.7, 92.2, 93.9, 95.5, 97.8, 100],
+        2:  [85.0, 86.3, 87.8, 89.2, 90.7, 92.2, 93.9, 95.5, 97.8],
+        3:  [83.7, 85.0, 86.3, 87.8, 89.2, 90.7, 92.2, 93.9, 95.5],
+        4:  [82.4, 83.7, 85.0, 86.3, 87.8, 89.2, 90.7, 92.2, 93.9],
+        5:  [81.1, 82.4, 83.7, 85.0, 86.3, 87.8, 89.2, 90.7, 92.2],
+        6:  [79.9, 81.1, 82.4, 83.7, 85.0, 86.3, 87.8, 89.2, 90.7],
+        7:  [78.6, 79.9, 81.1, 82.4, 83.7, 85.0, 86.3, 87.8, 89.2],
+        8:  [77.4, 78.6, 79.9, 81.1, 82.4, 83.7, 85.0, 86.3, 87.8],
+        9:  [76.2, 77.4, 78.6, 79.9, 81.1, 82.4, 83.7, 85.0, 86.3],
+        10: [75.1, 76.2, 77.4, 78.6, 79.9, 81.1, 82.4, 83.7, 85.0],
+    };
+
+    function getRpePct(reps, rpe) {
+        const clamped = Math.min(Math.max(Math.round(reps), 1), 10);
+        const row = RPE_TABLE[clamped];
+        if (!row) return null;
+        const exactIdx = RPE_INDICES.indexOf(rpe);
+        if (exactIdx !== -1) return row[exactIdx];
+        for (let i = 0; i < RPE_INDICES.length - 1; i++) {
+            if (rpe > RPE_INDICES[i] && rpe < RPE_INDICES[i + 1]) {
+                const t = (rpe - RPE_INDICES[i]) / (RPE_INDICES[i + 1] - RPE_INDICES[i]);
+                return row[i] + t * (row[i + 1] - row[i]);
+            }
+        }
+        return null;
+    }
+
+    function calcE1RM(weight, reps, rpe) {
+        const w = parseFloat(weight);
+        const r = parseInt(reps, 10);
+        if (!isFinite(w) || w <= 0 || !isFinite(r) || r < 1) return null;
+
+        if (rpe !== undefined && rpe !== null && String(rpe).trim() !== "") {
+            const rpeVal = parseFloat(rpe);
+            if (isFinite(rpeVal) && rpeVal >= 6 && rpeVal <= 10) {
+                const pct = getRpePct(r, rpeVal);
+                if (pct) return w / (pct / 100);
+            }
+        }
+
+        if (r === 1) return w;
+        return w * (1 + r / 30); // Epley
+    }
+
+    const liftMatchers = {
+        Squat: ["back squat", "squat (5/3/1)", "squat"],
+        "Bench Press": ["bench press", "bench (5/3/1)", "bench"],
+        Deadlift: ["deadlift (5/3/1)", "deadlift"],
+    };
+
+    function normalizeText(value) {
+        return String(value || "").trim().toLowerCase();
+    }
+
+    function flattenExercises(program) {
+        if (!program || !program.json_data || !Array.isArray(program.json_data.days)) {
+            return [];
+        }
+        return program.json_data.days.flatMap((day, dayIndex) => {
+            const exercises = Array.isArray(day.exercises) ? day.exercises : [];
+            return exercises.map((exercise) => ({day: day.day, dayIndex, focus: day.focus, exercise}));
+        });
+    }
+
+    function findExerciseByMatchers(exerciseEntries, matchers) {
+        const exactMatch = exerciseEntries.find((entry) => {
+            const name = normalizeText(entry.exercise.name);
+            return matchers.some((m) => name === m);
+        });
+        if (exactMatch) return exactMatch;
+
+        const startsWithMatch = exerciseEntries.find((entry) => {
+            const name = normalizeText(entry.exercise.name);
+            return matchers.some((m) => name.startsWith(m));
+        });
+        if (startsWithMatch) return startsWithMatch;
+
+        return exerciseEntries.find((entry) => {
+            const name = normalizeText(entry.exercise.name);
+            return matchers.some((m) => name.indexOf(m) !== -1);
+        }) || null;
+    }
+
+    // Main-lift exercises get the full set of logging columns on mobile
+    function getMainLiftExercises(program) {
+        const exerciseEntries = flattenExercises(program);
+        return Object.values(liftMatchers)
+            .map((matchers) => findExerciseByMatchers(exerciseEntries, matchers))
+            .filter(Boolean)
+            .map((entry) => entry.exercise);
+    }
+
     function setTrackerStatus(text) {
         document.getElementById("trackerStatus").textContent = text;
     }
@@ -205,9 +301,7 @@
 
         syncTrackerUrl(true);
 
-        const mainLiftExercises = typeof window.WorkoutApp.getMainLiftExercises === "function"
-            ? window.WorkoutApp.getMainLiftExercises(weekData)
-            : [];
+        const mainLiftExercises = getMainLiftExercises(weekData);
 
         dayData.exercises.forEach((exercise) => {
             const isMainLift = mainLiftExercises.includes(exercise);
@@ -337,9 +431,8 @@
                 e1rmCell.className = "e1rm-cell hide-mobile";
 
                 function refreshE1rm() {
-                    if (typeof window.WorkoutApp.calcE1RM !== "function") return;
                     const cur = exercise.sets[setIndex];
-                    const val = window.WorkoutApp.calcE1RM(
+                    const val = calcE1RM(
                         cur.actual_weight || cur.prescribed_weight || "",
                         cur.reps || cur.target_reps || "",
                         cur.RPE || ""

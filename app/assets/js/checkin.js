@@ -1,12 +1,6 @@
 (function () {
     let saveTimer = null;
 
-    const liftMatchers = {
-        Squat: ["back squat", "squat (5/3/1)", "squat"],
-        "Bench Press": ["bench press", "bench (5/3/1)", "bench"],
-        Deadlift: ["deadlift (5/3/1)", "deadlift"],
-    };
-
     function cloneTemplate() {
         return JSON.parse(JSON.stringify(window.WeeklyCheckInTemplate));
     }
@@ -27,44 +21,6 @@
         return window.WorkoutApp.programs.find((p) => p.week === window.WorkoutApp.selectedCheckInWeek) || null;
     }
 
-    function normalizeText(value) {
-        return String(value || "").trim().toLowerCase();
-    }
-
-    function flattenExercises(program) {
-        if (!program || !program.json_data || !Array.isArray(program.json_data.days)) {
-            return [];
-        }
-        return program.json_data.days.flatMap((day, dayIndex) => {
-            const exercises = Array.isArray(day.exercises) ? day.exercises : [];
-            return exercises.map((exercise) => ({day: day.day, dayIndex, focus: day.focus, exercise}));
-        });
-    }
-
-    function findExerciseByMatchers(exerciseEntries, matchers) {
-        const exactMatch = exerciseEntries.find((entry) => {
-            const name = normalizeText(entry.exercise.name);
-            return matchers.some((m) => name === m);
-        });
-        if (exactMatch) return exactMatch;
-
-        const startsWithMatch = exerciseEntries.find((entry) => {
-            const name = normalizeText(entry.exercise.name);
-            return matchers.some((m) => name.startsWith(m));
-        });
-        if (startsWithMatch) return startsWithMatch;
-
-        return exerciseEntries.find((entry) => {
-            const name = normalizeText(entry.exercise.name);
-            return matchers.some((m) => name.indexOf(m) !== -1);
-        }) || null;
-    }
-
-    function getTopSet(exercise) {
-        if (!exercise || !Array.isArray(exercise.sets) || !exercise.sets.length) return null;
-        return exercise.sets[exercise.sets.length - 1];
-    }
-
     function getFirstPresentValue(obj, keys) {
         if (!obj) return "";
         for (const key of keys) {
@@ -80,88 +36,11 @@
         if (!program || !program.json_data) return data;
 
         const weeklyNotes = program.json_data.weekly_notes || {};
-        const exerciseEntries = flattenExercises(program);
-
         data.week_number = String(program.week || "");
         data.bodyweight = getFirstPresentValue(weeklyNotes, ["bodyweight"]);
         data.sleep_avg_hours = getFirstPresentValue(weeklyNotes, ["sleep_avg_hours"]);
         data.notes = getFirstPresentValue(weeklyNotes, ["general_notes", "recovery_notes", "pain_tightness_notes"]);
-
-        data.main_lifts.forEach((liftEntry) => {
-            const matchedExercise = findExerciseByMatchers(exerciseEntries, liftMatchers[liftEntry.lift] || []);
-            if (matchedExercise) {
-                liftEntry.notes = [matchedExercise.day, matchedExercise.focus, matchedExercise.exercise.name].filter(Boolean).join(" | ");
-            }
-        });
-        syncLiftsFromProgram(data, program);
-
         return data;
-    }
-
-    // Saved check-ins may predate changes to the tracked lifts (e.g. Overhead Press was dropped);
-    // keep only the template's lifts, in template order, preserving saved entries.
-    // Returns true if the list changed.
-    function normalizeMainLifts(data) {
-        const saved = Array.isArray(data.main_lifts) ? data.main_lifts : [];
-        const normalized = cloneTemplate().main_lifts.map((templateEntry) =>
-            saved.find((entry) => entry && entry.lift === templateEntry.lift) || templateEntry
-        );
-        const changed = normalized.length !== saved.length || normalized.some((entry, i) => entry !== saved[i]);
-        data.main_lifts = normalized;
-        return changed;
-    }
-
-    // Top set values are read-only in the check-in; they always mirror the logged workout.
-    // Returns true if any value changed.
-    function syncLiftsFromProgram(data, program) {
-        const exerciseEntries = flattenExercises(program);
-        let changed = false;
-
-        data.main_lifts.forEach((liftEntry) => {
-            const matchedExercise = findExerciseByMatchers(exerciseEntries, liftMatchers[liftEntry.lift] || []);
-            const topSet = matchedExercise ? getTopSet(matchedExercise.exercise) : null;
-            const values = {
-                top_set_weight: getFirstPresentValue(topSet, ["actual_weight", "weight"]),
-                reps_completed: getFirstPresentValue(topSet, ["reps", "actual_reps"]),
-                RPE: matchedExercise
-                    ? getFirstPresentValue(
-                        {top_set_RPE: matchedExercise.exercise.top_set_RPE, RPE: topSet ? topSet.RPE : ""},
-                        ["top_set_RPE", "RPE"]
-                    )
-                    : "",
-                mean_velocity: getFirstPresentValue(topSet, ["mean_velocity"]),
-                velocity_drop_pct: getFirstPresentValue(topSet, ["velocity_drop_pct"]),
-            };
-
-            Object.keys(values).forEach((key) => {
-                if (liftEntry[key] !== values[key]) {
-                    liftEntry[key] = values[key];
-                    changed = true;
-                }
-            });
-        });
-
-        return changed;
-    }
-
-    // The exercise objects the check-in reads for each main lift; the tracker uses this too.
-    function getMainLiftExercises(program) {
-        const exerciseEntries = flattenExercises(program);
-        return Object.values(liftMatchers)
-            .map((matchers) => findExerciseByMatchers(exerciseEntries, matchers))
-            .filter(Boolean)
-            .map((entry) => entry.exercise);
-    }
-
-    function findLiftSource(lift) {
-        const matchers = liftMatchers[lift] || [];
-        return findExerciseByMatchers(flattenExercises(getSelectedProgram()), matchers);
-    }
-
-    function goToWorkout(week, dayIndex) {
-        window.history.pushState({}, "", "/?week=" + week + "&day=" + dayIndex);
-        window.WorkoutApp.navigateToPage("trackerPage", true);
-        window.WorkoutApp.applyTrackerStateFromUrl();
     }
 
     async function loadCheckInForWeek(week) {
@@ -201,14 +80,12 @@
     }
 
     async function loadAndRenderCheckIn(week) {
+        // Older check-ins may still carry main_lifts; it's kept as saved but no longer shown
         const saved = await loadCheckInForWeek(week);
         if (saved) {
             window.WorkoutApp.checkInData = saved;
-            const liftsChanged = normalizeMainLifts(saved);
-            const changed = syncLiftsFromProgram(saved, getSelectedProgram()) || liftsChanged;
             renderCheckInForm();
             setStatus("Saved check-in loaded for week " + week + ".");
-            if (changed) scheduleSave();
         } else {
             window.WorkoutApp.checkInData = buildCheckInFromProgram(getSelectedProgram());
             renderCheckInForm();
@@ -274,49 +151,6 @@
         return wrapper;
     }
 
-    function createReadOnlyField(labelText, value, isOptional) {
-        const wrapper = document.createElement("div");
-        wrapper.className = "checkin-field";
-
-        const label = document.createElement("label");
-        label.textContent = labelText.replaceAll("_", " ");
-        wrapper.appendChild(label);
-
-        const input = document.createElement("input");
-        input.type = "text";
-        input.readOnly = true;
-        input.tabIndex = -1;
-        input.value = value || "";
-        input.placeholder = "Not logged";
-        if (!isOptional) syncMissingState(input);
-
-        wrapper.appendChild(input);
-        return wrapper;
-    }
-
-    function createWorkoutLink(lift, source) {
-        const message = document.createElement("p");
-        message.className = "note checkin-source";
-
-        if (!source) {
-            message.textContent = "No " + lift + " exercise found in this week's program.";
-            return message;
-        }
-
-        const week = window.WorkoutApp.selectedCheckInWeek;
-        const link = document.createElement("a");
-        link.href = "/?week=" + week + "&day=" + source.dayIndex;
-        link.textContent = source.day + ": " + source.exercise.name;
-        link.addEventListener("click", (event) => {
-            event.preventDefault();
-            goToWorkout(week, source.dayIndex);
-        });
-
-        message.appendChild(document.createTextNode("Log the last set's weight, reps and RPE in "));
-        message.appendChild(link);
-        return message;
-    }
-
     function createCard(title) {
         const card = document.createElement("section");
         card.className = "checkin-card";
@@ -346,47 +180,11 @@
         container.appendChild(card);
     }
 
-    function renderMainLifts(container) {
-        const card = createCard("Main Lifts");
-        const stack = document.createElement("div");
-        stack.className = "checkin-stack";
-
-        window.WorkoutApp.checkInData.main_lifts.forEach((liftEntry) => {
-            const liftCard = document.createElement("div");
-            liftCard.className = "program-card";
-
-            const heading = document.createElement("h3");
-            heading.textContent = liftEntry.lift;
-            liftCard.appendChild(heading);
-
-            const fields = document.createElement("div");
-            fields.className = "checkin-fields";
-            fields.appendChild(createReadOnlyField("top_set_weight", liftEntry.top_set_weight));
-            fields.appendChild(createReadOnlyField("reps_completed", liftEntry.reps_completed));
-            fields.appendChild(createReadOnlyField("RPE", liftEntry.RPE));
-            fields.appendChild(createReadOnlyField("mean_velocity (m/s)", liftEntry.mean_velocity, true));
-            fields.appendChild(createReadOnlyField("velocity_drop_pct (%)", liftEntry.velocity_drop_pct, true));
-            fields.appendChild(createField("notes", liftEntry.notes, (v) => { liftEntry.notes = v; }, true));
-
-            liftCard.appendChild(fields);
-
-            const isMissing = !liftEntry.top_set_weight || !liftEntry.reps_completed || !liftEntry.RPE;
-            if (isMissing) {
-                liftCard.appendChild(createWorkoutLink(liftEntry.lift, findLiftSource(liftEntry.lift)));
-            }
-            stack.appendChild(liftCard);
-        });
-
-        card.appendChild(stack);
-        container.appendChild(card);
-    }
-
     function renderCheckInForm() {
         const container = document.getElementById("checkInForm");
         container.innerHTML = "";
         renderGeneralInfo(container);
         renderNotes(container);
-        renderMainLifts(container);
         updateTextarea();
     }
 
@@ -427,8 +225,7 @@
         populateWeekSelector();
     }
 
-    window.WorkoutApp.getMainLiftExercises = getMainLiftExercises;
-    window.WorkoutApp.populateCheckInWeeks = populateWeekSelector;
+    window.WorkoutApp.onProgramsLoaded = populateWeekSelector;
     window.WorkoutApp.refreshCheckIn = refreshCheckIn;
     window.WorkoutApp.initCheckIn = initCheckIn;
 })();

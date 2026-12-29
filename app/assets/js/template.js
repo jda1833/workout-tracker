@@ -36,34 +36,5 @@ window.WeeklyCheckInTemplate = {
     "date": "",
     "bodyweight": "",
     "sleep_avg_hours": "",
-    "notes": "",
-    "main_lifts": [
-        {
-            "lift": "Squat",
-            "top_set_weight": "",
-            "reps_completed": "",
-            "RPE": "",
-            "mean_velocity": "",
-            "velocity_drop_pct": "",
-            "notes": ""
-        },
-        {
-            "lift": "Bench Press",
-            "top_set_weight": "",
-            "reps_completed": "",
-            "RPE": "",
-            "mean_velocity": "",
-            "velocity_drop_pct": "",
-            "notes": ""
-        },
-        {
-            "lift": "Deadlift",
-            "top_set_weight": "",
-            "reps_completed": "",
-            "RPE": "",
-            "mean_velocity": "",
-            "velocity_drop_pct": "",
-            "notes": ""
-        }
-    ]
+    "notes": ""
 };

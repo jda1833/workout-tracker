@@ -203,7 +203,6 @@ h3 {
 .analytics-grid,
 .analytics-summary,
 .checkin-grid,
-.checkin-stack,
 .link-grid {
     display: grid;
     gap: var(--space-4);
@@ -492,10 +491,6 @@ td input {
 
 .checkin-field input[readonly]:not(.is-missing) {
     background: transparent;
-}
-
-.checkin-source {
-    margin: var(--space-3) 0 0;
 }
 
 .analytics-summary {
@@ -799,7 +794,7 @@ td input {
     }
 
     #checkInPage,
-    #analyticsPage,
+    #coachPage,
     #uploadPage,
     #linksPage {
         display: none !important;
@@ -1017,29 +1012,6 @@ td input {
 
     .checkin-fields {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .checkin-stack {
-        grid-template-columns: 1fr;
-    }
-
-    .checkin-stack .program-card {
-        display: grid;
-        grid-template-columns: minmax(150px, 190px) minmax(0, 1fr);
-        gap: 18px;
-        align-items: start;
-    }
-
-    .checkin-stack .program-card h3 {
-        padding-top: 12px;
-    }
-
-    .checkin-stack .program-card .checkin-fields {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .checkin-stack .program-card .checkin-field:last-child {
-        grid-column: 1 / -1;
     }
 
     table {
@@ -1327,17 +1299,6 @@ td input {
         color: #c8ddf5;
     }
 
-    .analytics-settings button {
-        background: var(--surface-container-high);
-        color: var(--ink-muted);
-        border-color: var(--outline);
-    }
-
-    .analytics-settings button:hover {
-        background: var(--surface-container-highest);
-        color: var(--ink);
-    }
-
     .unit-btn {
         background: var(--surface-container-high);
         color: var(--ink-muted);
@@ -1348,21 +1309,6 @@ td input {
         background: var(--primary-soft) !important;
         color: var(--primary) !important;
         border-color: var(--primary) !important;
-    }
-
-    .tool-result {
-        background: var(--surface-container-high);
-        border-color: var(--outline);
-    }
-
-    .warmup-set {
-        background: var(--surface-container);
-        border-color: var(--outline);
-    }
-
-    .warmup-working {
-        background: var(--primary-soft);
-        border-color: var(--primary);
     }
 
     .e1rm-cell {
@@ -1379,14 +1325,6 @@ td input {
         background: var(--primary-soft);
         border-color: var(--primary);
         color: var(--ink);
-    }
-
-    .settings-group {
-        border-color: var(--outline);
-    }
-
-    .settings-group .unit-btn {
-        border-right-color: var(--outline);
     }
 
     .json-details {
@@ -1476,38 +1414,6 @@ td input {
     }
 }
 
-/* ─── Analytics settings row ─── */
-.analytics-settings {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-bottom: var(--space-5);
-}
-
-.analytics-settings-sep {
-    margin-left: var(--space-3);
-}
-
-.analytics-settings button {
-    min-height: 34px;
-    width: auto;
-    padding: 0 14px;
-    background: var(--surface-container-high);
-    color: var(--ink-muted);
-    border: 1px solid var(--outline);
-    font-size: 0.84rem;
-    box-shadow: none;
-}
-
-.analytics-settings button:hover,
-.analytics-settings button:focus-visible {
-    background: var(--surface-container-highest);
-    box-shadow: none;
-    transform: none;
-    color: var(--ink);
-}
-
 /* ─── Unit / gender toggle buttons ─── */
 .unit-btn {
     min-height: 34px;
@@ -1543,113 +1449,6 @@ td input {
     white-space: nowrap;
 }
 
-/* ─── Tools page ─── */
-.tool-unit-row {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-bottom: var(--space-5);
-}
-
-.tool-card {
-    margin-bottom: var(--space-5);
-}
-
-.tool-inputs {
-    margin: var(--space-4) 0;
-}
-
-.tool-result {
-    margin-top: var(--space-4);
-    padding: var(--space-4);
-    border: 1px solid var(--outline);
-    border-radius: var(--radius-sm);
-    background: var(--surface-container-high);
-}
-
-.tool-result-grid {
-    display: grid;
-    gap: var(--space-3);
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-}
-
-.tool-result-item {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-}
-
-.tool-result-item strong {
-    font-size: 1.3rem;
-    color: var(--primary);
-}
-
-/* Attempt planner */
-.attempt-inputs {
-    margin: var(--space-4) 0;
-}
-
-.attempt-result {
-    margin-top: var(--space-4);
-}
-
-.attempt-table-wrap {
-    overflow-x: auto;
-    margin-bottom: var(--space-4);
-}
-
-.attempt-totals {
-    display: grid;
-    gap: var(--space-3);
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-}
-
-/* Warm-up generator */
-.warmup-result {
-    margin-top: var(--space-4);
-}
-
-.warmup-sets {
-    display: grid;
-    gap: var(--space-2);
-}
-
-.warmup-set {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--outline);
-    border-radius: var(--radius-sm);
-    background: var(--surface-container);
-}
-
-.warmup-label {
-    width: 52px;
-    flex-shrink: 0;
-}
-
-.warmup-weight {
-    min-width: 90px;
-    font-size: 1.1rem;
-}
-
-.warmup-working {
-    border-color: var(--primary);
-    background: var(--primary-soft);
-}
-
-.warmup-working .warmup-weight {
-    color: var(--primary);
-}
-
-@media (min-width: 720px) {
-    .tool-inputs.checkin-fields,
-    .attempt-inputs.checkin-fields {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
 /* ─── File input ─── */
 input[type="file"] {
     display: block;
@@ -1665,34 +1464,6 @@ input[type="file"]:hover {
     border-color: var(--primary);
     background: var(--primary-soft);
     color: var(--ink);
-}
-
-/* ─── Segmented toggle groups (analytics settings) ─── */
-.settings-group {
-    display: inline-flex;
-    border: 1px solid var(--outline);
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-}
-
-.settings-group > button,
-.settings-group .unit-btn {
-    border: none;
-    border-right: 1px solid var(--outline);
-    border-radius: 0;
-    min-height: 36px;
-    box-shadow: none;
-}
-
-.settings-group > button:last-child,
-.settings-group .unit-btn:last-child {
-    border-right: none;
-}
-
-.settings-group > button:hover,
-.settings-group > button:focus-visible {
-    transform: none;
-    box-shadow: none;
 }
 
 /* ─── JSON details / disclosure ─── */
