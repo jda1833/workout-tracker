@@ -15,7 +15,7 @@ def render_index(active_page: str):
         raise HTTPException(status_code=500, detail="Frontend file not found")
 
     html = INDEX_FILE.read_text(encoding="utf-8")
-    page_ids = ("trackerPage", "checkInPage", "analyticsPage", "uploadPage", "linksPage", "toolsPage")
+    page_ids = ("trackerPage", "checkInPage", "analyticsPage", "coachPage", "uploadPage", "linksPage", "toolsPage")
 
     for page_id in page_ids:
         html = html.replace(
@@ -35,6 +35,10 @@ def render_index(active_page: str):
             f'<a class="nav-link" href="/tools" data-page="{page_id}">',
         )
         html = html.replace(
+            f'<a class="nav-link active" href="/coach" data-page="{page_id}">',
+            f'<a class="nav-link" href="/coach" data-page="{page_id}">',
+        )
+        html = html.replace(
             f'id="{page_id}" class="page active"',
             f'id="{page_id}" class="page"',
         )
@@ -46,6 +50,8 @@ def render_index(active_page: str):
         nav_href = "/analytics"
     elif active_page == "toolsPage":
         nav_href = "/tools"
+    elif active_page == "coachPage":
+        nav_href = "/coach"
     html = html.replace(
         f'<a class="nav-link" href="{nav_href}" data-page="{active_page}">',
         f'<a class="nav-link active" href="{nav_href}" data-page="{active_page}">',
@@ -78,6 +84,11 @@ def read_analytics():
 @router.get("/tools", response_class=HTMLResponse)
 def read_tools():
     return render_index("toolsPage")
+
+
+@router.get("/coach", response_class=HTMLResponse)
+def read_coach():
+    return render_index("coachPage")
 
 
 @router.get("/version")

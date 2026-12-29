@@ -295,7 +295,8 @@
             const lbl = document.createElementNS(ns, "text");
             lbl.setAttribute("x", pad.left - 10); lbl.setAttribute("y", y + 4);
             lbl.setAttribute("text-anchor", "end"); lbl.setAttribute("class", "chart-label");
-            lbl.textContent = Math.round(value).toString();
+            // Small ranges (e.g. velocity in m/s) need decimals on the axis
+            lbl.textContent = yTop < 10 ? value.toFixed(2) : Math.round(value).toString();
             svg.appendChild(lbl);
         }
 
@@ -430,4 +431,6 @@
 
     window.WorkoutApp.initAnalytics = initAnalytics;
     window.WorkoutApp.renderAnalytics = renderAnalytics;
+    window.WorkoutApp.renderChart = renderChart;
+    window.WorkoutApp.renderLegend = renderLegend;
 })();

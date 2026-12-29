@@ -7,6 +7,7 @@
         trackerPage: "/",
         checkInPage: "/check-in",
         analyticsPage: "/analytics",
+        coachPage: "/coach",
         toolsPage: "/tools",
         uploadPage: "/",
         linksPage: "/",
@@ -18,6 +19,7 @@
         }
         if (pathname === "/check-in") return "checkInPage";
         if (pathname === "/analytics") return "analyticsPage";
+        if (pathname === "/coach") return "coachPage";
         if (pathname === "/tools") return "toolsPage";
         return "trackerPage";
     }
@@ -43,6 +45,9 @@
 
         if (resolvedPageId === "checkInPage" && typeof window.WorkoutApp.refreshCheckIn === "function") {
             window.WorkoutApp.refreshCheckIn();
+        }
+        if (resolvedPageId === "coachPage" && typeof window.WorkoutApp.refreshCoach === "function") {
+            window.WorkoutApp.refreshCoach();
         }
 
         const nextPath = pageRoutes[resolvedPageId] || "/";

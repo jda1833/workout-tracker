@@ -81,7 +81,7 @@ python coach/coach.py trends
 python -m unittest discover tests
 ```
 
-Claude Code instructions for this are in `coach/CLAUDE.md`.
+The same features are on the **Coach** page in the app (`/coach`). Claude Code instructions are in `coach/CLAUDE.md`.
 
 ## Expected Upload Shape
 ```json

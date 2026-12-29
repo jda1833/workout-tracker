@@ -83,6 +83,10 @@ class GeneratorTests(unittest.TestCase):
         w = coach.build_week(CFG, 6, "A", [("squat", "Sun")], skip=["Leg Raise"], sets_override={"Belt Squat": 3})
         self.assertEqual(coach.set_counts(w)[0]["sets"], 9)
 
+    def test_misspelled_trim_is_rejected(self):
+        with self.assertRaisesRegex(coach.CoachError, "Belt Sqaut"):
+            coach.build_week(CFG, 6, "A", [("squat", "Sun")], sets_override={"Belt Sqaut": 3})
+
     def test_pallof_must_follow_deficit(self):
         cfg = copy.deepcopy(CFG)
         cfg["days"]["deadlift"]["accessories"].reverse()

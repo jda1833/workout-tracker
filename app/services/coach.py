@@ -72,6 +72,10 @@ def build_week(cfg, week, scheme_name, day_labels, tms=None, skip=(), sets_overr
     tms = dict(cfg["training_maxes"], **(tms or {}))
 
     one_off = bool(skip) or bool(sets_override)
+    known = {a["name"] for spec in cfg["days"].values() for a in spec["accessories"]}
+    unknown = sorted((set(skip) | set(sets_override or {})) - known)
+    if unknown:
+        raise CoachError(f"unknown exercise name(s): {', '.join(unknown)}")
     skip = set(scheme.get("skip", [])) | set(skip)
     sets_override = dict(scheme.get("accessory_sets", {}), **(sets_override or {}))
 

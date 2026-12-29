@@ -1763,3 +1763,135 @@ input[type="file"]:hover {
 #resetAllBtn:focus-visible {
     background: #8d1f19;
 }
+
+/* ─── Coach dashboard ─── */
+.coach-section {
+    margin-top: var(--space-5);
+}
+
+.coach-tm-card .coach-tm-detail {
+    margin: var(--space-2) 0 0;
+    color: var(--ink-muted);
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.coach-tm-card .unit-btn {
+    margin-top: var(--space-3);
+}
+
+.coach-badge {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-container-highest);
+    color: var(--ink-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.coach-badge-bump {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.coach-badge-borderline {
+    background: #fff1d1;
+    color: #7a5200;
+}
+
+.coach-warning {
+    margin: var(--space-2) 0 0;
+    color: var(--error);
+    font-size: 0.8rem;
+}
+
+.coach-table-wrap {
+    overflow-x: auto;
+}
+
+.coach-table th,
+.coach-table td {
+    white-space: nowrap;
+}
+
+.coach-unlogged td {
+    color: var(--ink-muted);
+}
+
+.coach-asterisk {
+    font-weight: 700;
+}
+
+.coach-form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-3);
+    margin: var(--space-3) 0;
+}
+
+.coach-form-row label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--ink-muted);
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+.coach-days {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.coach-day-row {
+    display: grid;
+    grid-template-columns: auto 1fr minmax(140px, 200px);
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.coach-day-row input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    min-height: 22px;
+    margin: 0;
+    accent-color: var(--primary);
+    box-shadow: none;
+}
+
+.coach-preview-day h3 {
+    margin: var(--space-4) 0 var(--space-1);
+    font-size: 0.95rem;
+}
+
+.coach-preview ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+.coach-section summary {
+    cursor: pointer;
+}
+
+.coach-section summary h2 {
+    display: inline;
+}
+
+#coachContext {
+    margin-top: var(--space-3);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.84rem;
+}
+
+@media (prefers-color-scheme: dark) {
+    .coach-badge-borderline {
+        background: #3a2c0c;
+        color: #f2c66d;
+    }
+}

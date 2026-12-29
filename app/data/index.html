@@ -23,6 +23,7 @@
             <a class="nav-link active" href="/" data-page="trackerPage">Program Tracker</a>
             <a class="nav-link" href="/check-in" data-page="checkInPage">Weekly Check-In</a>
             <a class="nav-link" href="/analytics" data-page="analyticsPage">Analytics</a>
+            <a class="nav-link" href="/coach" data-page="coachPage">Coach</a>
             <a class="nav-link" href="/tools" data-page="toolsPage">PL Tools</a>
             <a class="nav-link" href="/" data-page="uploadPage">Upload</a>
             <a class="nav-link" href="/" data-page="linksPage">Links</a>
@@ -176,6 +177,87 @@
             </div>
         </section>
 
+        <section id="coachPage" class="page">
+            <h1>Coach</h1>
+            <p class="note">Training maxes, top-set trends and week generation from the program stored on this server.</p>
+            <div id="coachStatus" class="status" role="status"></div>
+
+            <p id="coachEmpty" class="note" hidden>
+                No program config stored yet. Seed it with
+                <code>python coach/coach.py program put program.json</code>.
+            </p>
+
+            <div id="coachContent" hidden>
+                <div id="coachTmCards" class="analytics-summary coach-tm-cards"></div>
+
+                <div class="analytics-grid">
+                    <section class="analytics-card">
+                        <div class="analytics-header">
+                            <div>
+                                <h2>Estimated Max</h2>
+                                <p class="note">e1RM from each week's AMRAP top set.</p>
+                            </div>
+                            <div id="coachE1rmLegend" class="chart-legend"></div>
+                        </div>
+                        <div id="coachE1rmChart" class="chart-shell"></div>
+                    </section>
+
+                    <section class="analytics-card">
+                        <div class="analytics-header">
+                            <div>
+                                <h2>Top Set Velocity</h2>
+                                <p class="note">Mean velocity of the last rep of each AMRAP.</p>
+                            </div>
+                            <div id="coachVelocityLegend" class="chart-legend"></div>
+                        </div>
+                        <div id="coachVelocityChart" class="chart-shell"></div>
+                    </section>
+                </div>
+
+                <section class="analytics-card coach-section">
+                    <h2>Top Sets</h2>
+                    <p class="note">Newest first. <span class="coach-asterisk">*</span> weight not logged, prescribed weight used.</p>
+                    <div class="coach-table-wrap">
+                        <table class="coach-table">
+                            <thead>
+                                <tr><th>Week</th><th>Lift</th><th>Scheme</th><th>TM</th><th>Top set</th><th>RPE</th><th>e1RM</th><th>m/s</th><th>V-loss</th></tr>
+                            </thead>
+                            <tbody id="coachTopSets"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="analytics-card coach-section">
+                    <h2>Generate Week</h2>
+                    <div class="coach-form-row">
+                        <label>Week <input id="coachWeek" type="number" min="1" /></label>
+                        <label>Scheme <select id="coachScheme"></select></label>
+                    </div>
+                    <div id="coachDays" class="coach-days"></div>
+                    <div class="coach-form-row">
+                        <label>Skip exercises <input id="coachSkip" type="text" placeholder="DB Curl, Leg Extension" /></label>
+                        <label>Set overrides <input id="coachSets" type="text" placeholder="Belt Squat=3, Larsen Press=3" /></label>
+                    </div>
+                    <div class="button-row">
+                        <button id="coachPreviewBtn" type="button">Preview</button>
+                        <button id="coachUploadBtn" type="button">Upload to Tracker</button>
+                    </div>
+                    <div id="coachPreview" class="coach-preview"></div>
+                </section>
+
+                <section class="analytics-card coach-section">
+                    <details>
+                        <summary><h2>Athlete Context</h2></summary>
+                        <p class="note">Notes, calendar and logs Claude reads before coaching. Stored only on this server.</p>
+                        <textarea id="coachContext" rows="18" spellcheck="false"></textarea>
+                        <div class="button-row">
+                            <button id="coachContextSaveBtn" type="button">Save Context</button>
+                        </div>
+                    </details>
+                </section>
+            </div>
+        </section>
+
         <section id="toolsPage" class="page">
             <h1>Powerlifting Tools</h1>
             <p class="note">Calculators and planners for training and competition.</p>
@@ -251,6 +333,7 @@
 <script src="/assets/js/upload.js"></script>
 <script src="/assets/js/tools.js"></script>
 <script src="/assets/js/reset.js"></script>
+<script src="/assets/js/coach.js"></script>
 <script src="/assets/js/stopwatch.js"></script>
 <script src="/assets/js/app.js"></script>
 </body>

@@ -32,8 +32,11 @@ The CLI talks to the tracker at `$TRACKER_URL` (default `http://127.0.0.1:8000`)
 - After any change, add a dated line to the log in the context (`context get --out`, edit, `context put`).
 - Keep the context's results log and calendar current the same way.
 
+## Dashboard
+The app's **Coach** page (`/coach`, desktop only) shows the same data: TM cards with suggestions (Apply changes the TM and logs it), e1RM and velocity charts, the top-sets table, a generate/preview/upload form and the context editor. If the athlete says they changed something there, re-read the context and TMs.
+
 ## Code
-- Logic: `app/services/coach.py` (pure Python). API: `app/routers/coach.py`. CLI: `coach/coach.py` (stdlib only).
+- Logic: `app/services/coach.py` (pure Python). API: `app/routers/coach.py`. CLI: `coach/coach.py` (stdlib only). Dashboard: `app/assets/js/coach.js`.
 - Tests: `python -m unittest discover tests` (synthetic data only).
 - `/export/archive/` includes the coach documents in the backup zip; "Delete All Data" leaves them alone.
 
